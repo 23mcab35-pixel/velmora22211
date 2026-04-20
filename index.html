@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora Market</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg,#141e30,#243b55);
+    font-family: Arial;
+}
+
+/* Navbar */
+.navbar {
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+}
+
+/* Logo */
+.logo {
+    font-weight: bold;
+    font-size: 24px;
+    color: #00e6e6;
+}
+
+/* Cards */
+.card {
+    background: #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: 0.3s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+.card:hover {
+    transform: translateY(-8px);
+}
+
+/* Image */
+.card img {
+    height: 200px;
+    width: 100%;
+    object-fit: cover;
+}
+
+/* Button */
+.btn-cart {
+    background: linear-gradient(45deg,#28a745,#00c853);
+    color: white;
+    border: none;
+}
+
+/* Cart */
+.cart-box {
+    position: fixed;
+    right: 20px;
+    top: 80px;
+    width: 320px;
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    display: none;
+}
+
+/* Qty buttons */
+.qty {
+    padding: 2px 8px;
+    margin: 0 4px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar p-3">
+<div class="container-fluid">
+<div class="logo">NEXORA MARKET</div>
+
+<input type="text" id="search" class="form-control w-50" placeholder="Search products...">
+
+<button class="btn btn-outline-light" onclick="toggleCart()">
+🛒 (<span id="count">0</span>)
+</button>
+</div>
+</nav>
+
+<!-- PRODUCTS -->
+<div class="container mt-4">
+<div class="row" id="products"></div>
+</div>
+
+<!-- CART -->
+<div class="cart-box" id="cartBox">
+<h5>Shopping Cart</h5>
+<div id="cartItems"></div>
+<h6>Total: ₹<span id="total">0</span></h6>
+<button class="btn btn-success w-100">Checkout</button>
+</div>
+
+<script>
+
+let products = [
+{ name:"Smartphone", price:70000, img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9" },
+{ name:"Laptop", price:90000, img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853" },
+{ name:"Headphones", price:3000, img:"https://images.unsplash.com/photo-1580894732444-8ecded7900cd" },
+{ name:"Smart Watch", price:6000, img:"https://images.unsplash.com/photo-1517433456452-f9633a875f6f" },
+{ name:"T-Shirt", price:999, img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab" },
+{ name:"Shoes", price:2500, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff" },
+{ name:"Backpack", price:1500, img:"https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb" },
+{ name:"Sunglasses", price:1200, img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083" }
+];
+
+let cart = [];
+
+/* SHOW PRODUCTS */
+function showProducts(list){
+let html = "";
+list.forEach((p,i)=>{
+html += `
+<div class="col-md-3 mb-4">
+<div class="card p-2">
+<img src="${p.img}?auto=format&fit=crop&w=500&q=80" 
+onerror="this.src='https://via.placeholder.com/200'">
+<h5>${p.name}</h5>
+<p>₹${p.price}</p>
+<button class="btn btn-cart w-100" onclick="addCart(${i})">Add to Cart</button>
+</div>
+</div>`;
+});
+document.getElementById("products").innerHTML = html;
+}
+showProducts(products);
+
+/* SEARCH */
+document.getElementById("search").addEventListener("keyup", function(){
+let val = this.value.toLowerCase();
+let filtered = products.filter(p => p.name.toLowerCase().includes(val));
+showProducts(filtered);
+});
+
+/* ADD CART */
+function addCart(i){
+let item = products[i];
+let exist = cart.find(x=>x.name===item.name);
+
+if(exist){
+exist.qty++;
+}else{
+cart.push({...item, qty:1});
+}
+updateCart();
+}
+
+/* UPDATE CART */
+function updateCart(){
+let html = "";
+let total = 0;
+
+cart.forEach((p,i)=>{
+total += p.price * p.qty;
+
+html += `
+<div class="d-flex justify-content-between mb-2">
+<div>${p.name}<br>₹${p.price}</div>
+<div>
+<button class="btn btn-danger qty" onclick="dec(${i})">-</button>
+${p.qty}
+<button class="btn btn-success qty" onclick="inc(${i})">+</button>
+</div>
+</div>`;
+});
+
+document.getElementById("cartItems").innerHTML = html;
+document.getElementById("total").innerText = total;
+document.getElementById("count").innerText = cart.length;
+}
+
+/* QTY */
+function inc(i){ cart[i].qty++; updateCart(); }
+function dec(i){ cart[i].qty--; if(cart[i].qty<=0) cart.splice(i,1); updateCart(); }
+
+/* TOGGLE */
+function toggleCart(){
+let box = document.getElementById("cartBox");
+box.style.display = box.style.display==="block"?"none":"block";
+}
+
+</script>
+
+</body>
+</html>
